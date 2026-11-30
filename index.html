@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>দৈনিক সংবাদ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f4;--card:#fff;--tx:#1a1a1a;--mu:#666;--ac:#b3201f;--bd:#ddd5c8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--card:#201d18;--tx:#f0ebe3;--mu:#a39b8f;--ac:#ff6b5e;--bd:#3a352d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15130f;--card:#201d18;--tx:#f0ebe3;--mu:#a39b8f;--ac:#ff6b5e;--bd:#3a352d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Hind Siliguri',system-ui,sans-serif;line-height:1.6}
+.w{max-width:1100px;margin:auto;padding:0 16px}
+header{text-align:center;border-bottom:3px double var(--tx);padding:14px 0 8px}
+h1{font-family:'Noto Serif Bengali',serif;font-weight:800;font-size:clamp(34px,7vw,60px);margin:0;color:var(--ac)}
+.date{color:var(--mu);font-size:14px}
+.tick{display:flex;gap:10px;background:var(--ac);color:#fff;padding:6px 12px;margin:10px 0;overflow:hidden;border-radius:4px}
+.tick b{white-space:nowrap}.tick span{white-space:nowrap;animation:m 30s linear infinite;display:inline-block}
+@keyframes m{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0;border-bottom:1px solid var(--bd)}
+nav button{font:inherit;border:0;background:none;color:var(--tx);padding:6px 14px;border-radius:20px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--ac);color:#fff}
+.bar{display:flex;gap:8px;margin:12px 0}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);width:100%}
+.btn{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:6px;padding:8px 16px;cursor:pointer}
+.lead{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px}
+.c h3{font-family:'Noto Serif Bengali',serif;margin:6px 0;font-size:18px;line-height:1.4}
+.big h3{font-size:clamp(22px,4vw,30px)}
+.tag{color:var(--ac);font-weight:600;font-size:13px}
+.mu{color:var(--mu);font-size:13px}
+a{color:var(--ac)}
+details{margin:20px 0}summary{cursor:pointer;font-weight:600}
+.f{display:grid;gap:8px;margin-top:10px}
+footer{text-align:center;color:var(--mu);padding:24px 0;border-top:1px solid var(--bd);margin-top:24px;font-size:14px}
+@media(max-width:700px){.lead{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="w">
+<header><h1>দৈনিক সংবাদ</h1><div class="date" id="dt"></div></header>
+<div class="tick"><b>ব্রেকিং:</b><span id="tk"></span></div>
+<nav id="nav"></nav>
+<div class="bar"><input id="q" placeholder="খবর খুঁজুন…"></div>
+<div id="lead" class="lead"></div>
+<div id="grid" class="grid"></div>
+
+<details>
+<summary>＋ নতুন খবর যোগ করুন (অ্যাডমিন)</summary>
+<div class="f">
+<input id="nt" placeholder="শিরোনাম">
+<select id="nc"></select>
+<textarea id="nb" rows="3" placeholder="সংক্ষিপ্ত বিবরণ"></textarea>
+<input id="nl" placeholder="মূল খবরের লিংক (ঐচ্ছিক)">
+<button class="btn" id="add">প্রকাশ করুন</button>
+<div class="mu">নতুন খবর এই ব্রাউজারে সংরক্ষিত থাকবে।</div>
+</div>
+</details>
+<footer>© ২০২৬ দৈনিক সংবাদ · সর্বস্বত্ব সংরক্ষিত</footer>
+</div>
+<script>
+var cats=["সব","জাতীয়","আন্তর্জাতিক","খেলা","বিনোদন","অর্থনীতি","প্রযুক্তি"];
+var base=[
+{t:"দেশজুড়ে আগামী সপ্তাহে আবহাওয়ার পূর্বাভাস প্রকাশ",c:"জাতীয়",b:"আবহাওয়া অধিদপ্তর জানিয়েছে, আগামী কয়েক দিন দেশের অধিকাংশ অঞ্চলে হালকা থেকে মাঝারি বৃষ্টির সম্ভাবনা রয়েছে।",d:"আজ"},
+{t:"আন্তর্জাতিক সম্মেলনে জলবায়ু তহবিল নিয়ে নতুন সমঝোতা",c:"আন্তর্জাতিক",b:"বিভিন্ন দেশের প্রতিনিধিরা উন্নয়নশীল দেশগুলোর জন্য বাড়তি তহবিল গঠনে একমত হয়েছেন।",d:"আজ"},
+{t:"ঘরের মাঠে রোমাঞ্চকর জয় পেল জাতীয় দল",c:"খেলা",b:"শেষ মুহূর্তের গোলে দুর্দান্ত জয় তুলে নিয়েছে স্বাগতিকরা।",d:"গতকাল"},
+{t:"নতুন সিনেমার ট্রেলার প্রকাশ, দর্শকমহলে উচ্ছ্বাস",c:"বিনোদন",b:"মুক্তির অপেক্ষায় থাকা সিনেমাটির ট্রেলার প্রকাশের পর সামাজিক মাধ্যমে ব্যাপক সাড়া মিলেছে।",d:"গতকাল"},
+{t:"শেয়ারবাজারে সূচক বেড়েছে, লেনদেনে গতি",c:"অর্থনীতি",b:"দিনশেষে প্রধান সূচক ঊর্ধ্বমুখী ছিল এবং লেনদেনের পরিমাণ আগের দিনের চেয়ে বেড়েছে।",d:"আজ"},
+{t:"স্মার্টফোনে কৃত্রিম বুদ্ধিমত্তার নতুন সুবিধা আসছে",c:"প্রযুক্তি",b:"নির্মাতারা জানিয়েছেন, আগামী আপডেটে ছবি সম্পাদনা ও অনুবাদে এআই-ভিত্তিক সুবিধা যুক্ত হবে।",d:"আজ"},
+{t:"রাজধানীতে নতুন সড়ক সংস্কার প্রকল্প শুরু",c:"জাতীয়",b:"যানজট কমাতে গুরুত্বপূর্ণ কয়েকটি সড়কে সংস্কারকাজ শুরু হয়েছে।",d:"গতকাল"}
+];
+var items=base.slice(),cur="সব";
+try{var s=JSON.parse(localStorage.getItem("news")||"[]");items=s.concat(items)}catch(e){}
+var bn="০১২৩৪৫৬৭৮৯";function tb(n){return String(n).replace(/\d/g,function(d){return bn[d]})}
+document.getElementById("dt").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+function esc(x){var d=document.createElement("div");d.textContent=x;return d.innerHTML}
+function card(n,big){return '<article class="c'+(big?' big':'')+'"><span class="tag">'+esc(n.c)+'</span><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p><span class="mu">'+esc(n.d)+'</span>'+(n.l?' · <a href="'+encodeURI(n.l)+'" target="_blank" rel="noopener">মূল খবর</a>':'')+'</article>'}
+function render(){
+ var q=document.getElementById("q").value.trim();
+ var list=items.filter(function(n){return (cur=="সব"||n.c==cur)&&(!q||(n.t+n.b).indexOf(q)>-1)});
+ var L=document.getElementById("lead"),G=document.getElementById("grid");
+ if(!list.length){L.innerHTML="";G.innerHTML='<p class="mu">কোনো খবর পাওয়া যায়নি।</p>';return}
+ L.innerHTML=card(list[0],true)+(list[1]?card(list[1]):'');
+ G.innerHTML=list.slice(2).map(function(n){return card(n)}).join("");
+ document.getElementById("tk").textContent=items.slice(0,4).map(function(n){return n.t}).join("  •  ");
+}
+var nav=document.getElementById("nav"),sel=document.getElementById("nc");
+cats.forEach(function(c,i){var b=document.createElement("button");b.textContent=c;if(!i)b.className="on";b.onclick=function(){cur=c;[].forEach.call(nav.children,function(x){x.className=""});b.className="on";render()};nav.appendChild(b);if(i){var o=document.createElement("option");o.textContent=c;sel.appendChild(o)}});
+document.getElementById("q").oninput=render;
+document.getElementById("add").onclick=function(){
+ var t=document.getElementById("nt").value.trim();if(!t)return;
+ var n={t:t,c:sel.value,b:document.getElementById("nb").value,l:document.getElementById("nl").value,d:"এইমাত্র"};
+ items.unshift(n);
+ try{var s=JSON.parse(localStorage.getItem("news")||"[]");s.unshift(n);localStorage.setItem("news",JSON.stringify(s))}catch(e){}
+ ["nt","nb","nl"].forEach(function(i){document.getElementById(i).value=""});render();
+};
+fetch('news.json').then(function(r){return r.json()}).then(function(j){if(j.length){var l=[];try{l=JSON.parse(localStorage.getItem('news')||'[]')}catch(e){}items=l.concat(j);render()}}).catch(function(){});
+render();
+</script>
+</body>
+</html>
